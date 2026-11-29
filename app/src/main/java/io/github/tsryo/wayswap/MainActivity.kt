@@ -49,19 +49,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,7 +69,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -176,19 +170,6 @@ private fun MainScreen(vm: MainViewModel) {
                 }
             }
 
-            val hasKey = vm.googleKey.isNotBlank()
-            val engine = if (vm.engine == RoutingEngine.GOOGLE && !hasKey) RoutingEngine.OSM else vm.engine
-            ChoiceRow("Roads between stops from") {
-                RoutingEngine.entries.forEach { choice ->
-                    FilterChip(
-                        selected = engine == choice,
-                        enabled = choice != RoutingEngine.GOOGLE || hasKey,
-                        onClick = { vm.chooseEngine(choice) },
-                        label = { Text(if (choice == RoutingEngine.GOOGLE && !hasKey) "Google (needs key)" else choice.label) },
-                    )
-                }
-            }
-
             vm.progress?.let { message ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
@@ -223,8 +204,6 @@ private fun MainScreen(vm: MainViewModel) {
             }
 
             if (vm.result == null && vm.progress == null) HowTo()
-
-            GoogleSettings(vm)
         }
     }
 }
@@ -411,34 +390,6 @@ private fun HowTo() {
                 "You can also paste a Google Maps directions link above, such as one copied from a browser.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun GoogleSettings(vm: MainViewModel) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { expanded = !expanded }) {
-            Text(if (expanded) "Hide Google routing" else "Use Google's exact roads (optional)")
-        }
-        if (expanded) {
-            Text(
-                "WaySwap plans the roads between your stops with OpenStreetMap, which is free and needs no setup. " +
-                    "It goes through the same stops as your Google route, but may pick different roads between them.\n\n" +
-                    "For the roads Google Maps would use, paste a Google Maps Platform API key with the Routes API " +
-                    "enabled. Google bills per request after a free monthly allowance. The key stays on this phone.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedTextField(
-                value = vm.googleKey,
-                onValueChange = vm::updateGoogleKey,
-                label = { Text("Google API key") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

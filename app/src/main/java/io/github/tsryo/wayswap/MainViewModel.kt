@@ -27,12 +27,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Null means "use the mode in the link". */
     var modeChoice by mutableStateOf(prefs.getString(KEY_MODE, null)?.let { runCatching { TravelMode.valueOf(it) }.getOrNull() })
         private set
-    var engine by mutableStateOf(
-        prefs.getString(KEY_ENGINE, null)?.let { runCatching { RoutingEngine.valueOf(it) }.getOrNull() } ?: RoutingEngine.OSM,
-    )
-        private set
-    var googleKey by mutableStateOf(prefs.getString(KEY_GOOGLE, "").orEmpty())
-        private set
 
     /** Set while the converter waits for the UI to ask for location access. */
     var locationRequest by mutableStateOf<CompletableDeferred<Boolean>?>(null)
@@ -54,9 +48,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         job = viewModelScope.launch {
             try {
-                val key = googleKey.trim()
-                val useEngine = if (engine == RoutingEngine.GOOGLE && key.isEmpty()) RoutingEngine.OSM else engine
-                result = converter.convert(input, modeChoice, useEngine, key) { progress = it }
+                result = converter.convert(input, modeChoice) { progress = it }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ConversionException) {
@@ -80,25 +72,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         redoIfShown()
     }
 
-    fun chooseEngine(choice: RoutingEngine) {
-        engine = choice
-        prefs.edit { putString(KEY_ENGINE, choice.name) }
-        redoIfShown()
-    }
-
     /** Changing an option after converting re-runs the conversion with it. */
     private fun redoIfShown() {
         if (input.isNotBlank() && (result != null || error != null)) convert()
     }
 
-    fun updateGoogleKey(key: String) {
-        googleKey = key
-        prefs.edit { putString(KEY_GOOGLE, key.trim()) }
-    }
-
     private companion object {
         const val KEY_MODE = "mode"
-        const val KEY_ENGINE = "engine"
-        const val KEY_GOOGLE = "google_key"
     }
 }

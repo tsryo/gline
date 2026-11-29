@@ -4,11 +4,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-enum class RoutingEngine(val label: String) {
-    OSM("OpenStreetMap"),
-    GOOGLE("Google"),
-}
-
 class Conversion(
     val name: String,
     val stops: List<Stop>,
@@ -30,8 +25,6 @@ class Converter(
     suspend fun convert(
         sharedText: String,
         modeChoice: TravelMode?,
-        engine: RoutingEngine,
-        googleKey: String,
         progress: (String) -> Unit,
     ): Conversion {
         val link = MapsLinkParser.extractUrl(sharedText)
@@ -67,14 +60,10 @@ class Converter(
         }
 
         progress("Planning the ${mode.label.lowercase()} route…")
-        val router = when (engine) {
-            RoutingEngine.OSM -> OsrmRouter
-            RoutingEngine.GOOGLE -> GoogleRouter(googleKey)
-        }
         val path = try {
-            withContext(Dispatchers.IO) { router.route(stops, mode) }
+            withContext(Dispatchers.IO) { OsrmRouter.route(stops, mode) }
         } catch (e: IOException) {
-            throw ConversionException("Couldn't reach the ${engine.label} routing service: ${e.message}")
+            throw ConversionException("Couldn't reach the OpenStreetMap routing service: ${e.message}")
         }
 
         if (path.distanceMeters > BEELINE_COMFORT_LIMIT_M) {
