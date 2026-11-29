@@ -1,21 +1,27 @@
 # WaySwap
 
-An Android app that turns a shared Google Maps directions link into a GPX
-route file, ready to import into [Beeline](https://beeline.co) or any other
-app that accepts GPX routes.
+An Android app that moves a route from one app to another. A route comes in as
+a Google Maps directions link or as a GPX, TCX, KML or KMZ file, and goes out
+as one clean GPX to the app you pick, such as Beeline, Komoot or OsmAnd.
 
 ## How it works
 
-1. In Google Maps, plan a route and use **Share directions**, sending it to
-   WaySwap (or paste the shared text/link directly into the app).
-2. WaySwap expands the link, works out the stops and travel mode, and geocodes
-   any place names.
-3. The road route between stops comes from the free
-   [OSRM](https://project-osrm.org/) server that FOSSGIS runs on OpenStreetMap data.
-4. The resulting route is written out as a `.gpx` file and handed straight to
-   an installed GPX-capable app (e.g. Beeline), or shared/saved otherwise.
+- **From Google Maps:** plan a route, use **Share directions** and pick
+  WaySwap (or paste the link into the app). WaySwap expands the link, works
+  out the stops and travel mode, geocodes place names with
+  [Nominatim](https://nominatim.openstreetmap.org/), and plans the roads
+  between the stops with the [OSRM](https://project-osrm.org/) server that
+  FOSSGIS runs on OpenStreetMap data.
+- **From a route file:** open or share a GPX, TCX, KML or KMZ file with
+  WaySwap, or tap **Open a route file**. WaySwap joins its lines into one
+  track and keeps its named points as waypoints.
+- **Out:** the GPX has the stops as waypoints and the line as one track. Lines
+  are thinned to keep the file under 4 MB, Beeline's limit. Open it in the app
+  you pick (WaySwap remembers it), share it, or save it to `Downloads/WaySwap`.
 
-Geocoding of place names uses [Nominatim](https://nominatim.openstreetmap.org/).
+Nothing is stored off the phone. The only network calls are the Maps link (to
+Google, to expand it), place names (to Nominatim) and stop coordinates (to the
+routing server), and only for Maps links.
 
 ## Building
 

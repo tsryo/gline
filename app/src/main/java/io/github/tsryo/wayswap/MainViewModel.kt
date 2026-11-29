@@ -2,6 +2,7 @@ package io.github.tsryo.wayswap
 
 import android.app.Application
 import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,8 +11,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("wayswap", Context.MODE_PRIVATE)
@@ -24,8 +27,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var result by mutableStateOf<Conversion?>(null)
         private set
 
+    /** True while the result came from a route file rather than a Maps link. */
+    var fromFile by mutableStateOf(false)
+        private set
+
     /** Null means "use the mode in the link". */
     var modeChoice by mutableStateOf(prefs.getString(KEY_MODE, null)?.let { runCatching { TravelMode.valueOf(it) }.getOrNull() })
+        private set
+
+    /** The package of the app last picked in "Open in…", if any. */
+    var openWith by mutableStateOf(prefs.getString(KEY_OPEN_WITH, null))
         private set
 
     /** Set while the converter waits for the UI to ask for location access. */
@@ -42,13 +53,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         convert()
     }
 
-    fun convert() {
+    fun convert() = launchConversion(fromFile = false) {
+        converter.convert(input, modeChoice) { progress = it }
+    }
+
+    /** A route file opened or shared from another app, or picked with "Open a route file". */
+    fun onFile(uri: Uri) = launchConversion(fromFile = true) {
+        progress = "Reading the file…"
+        val (bytes, name) = withContext(Dispatchers.IO) { GpxFiles.readIncoming(getApplication(), uri) }
+        withContext(Dispatchers.Default) { FileConverter.convert(bytes, name) }
+    }
+
+    private fun launchConversion(fromFile: Boolean, work: suspend () -> Conversion) {
         job?.cancel()
         result = null
         error = null
+        this.fromFile = fromFile
         job = viewModelScope.launch {
             try {
-                result = converter.convert(input, modeChoice) { progress = it }
+                result = work()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ConversionException) {
@@ -69,15 +92,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseMode(mode: TravelMode?) {
         modeChoice = mode
         prefs.edit { putString(KEY_MODE, mode?.name) }
-        redoIfShown()
+        // Changing the mode after converting a link re-runs it with the new mode.
+        if (!fromFile && input.isNotBlank() && (result != null || error != null)) convert()
     }
 
-    /** Changing an option after converting re-runs the conversion with it. */
-    private fun redoIfShown() {
-        if (input.isNotBlank() && (result != null || error != null)) convert()
+    fun rememberOpenWith(packageName: String) {
+        openWith = packageName
+        prefs.edit { putString(KEY_OPEN_WITH, packageName) }
     }
 
     private companion object {
         const val KEY_MODE = "mode"
+        const val KEY_OPEN_WITH = "open_with"
     }
 }

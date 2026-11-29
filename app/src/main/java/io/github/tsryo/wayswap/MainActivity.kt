@@ -5,6 +5,7 @@ package io.github.tsryo.wayswap
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -35,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,14 +51,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,20 +88,36 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) handleShare(intent)
+        if (savedInstanceState == null) handleIncoming(intent)
         setContent { WaySwapTheme { MainScreen(viewModel) } }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleShare(intent)
+        handleIncoming(intent)
     }
 
-    /** Google Maps' "Share directions" arrives here as text containing the link. */
-    private fun handleShare(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND) return
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-        viewModel.onShared(text)
+    /**
+     * A route file arrives as "Open with" (VIEW) or a share with a file attached (SEND with a
+     * stream); Google Maps' "Share directions" arrives as a share with the link in its text.
+     */
+    private fun handleIncoming(intent: Intent?) {
+        when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data?.let(viewModel::onFile)
+            Intent.ACTION_SEND -> {
+                val stream = if (Build.VERSION.SDK_INT >= 33) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM)
+                }
+                if (stream != null) {
+                    viewModel.onFile(stream)
+                } else {
+                    intent.getStringExtra(Intent.EXTRA_TEXT)?.let(viewModel::onShared)
+                }
+            }
+        }
     }
 }
 
@@ -127,6 +149,9 @@ private fun MainScreen(vm: MainViewModel) {
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         vm.onLocationPermissionResult(grants.values.any { it })
     }
+    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.onFile(uri)
+    }
     val locationRequest = vm.locationRequest
     LaunchedEffect(locationRequest) {
         if (locationRequest != null) {
@@ -148,7 +173,7 @@ private fun MainScreen(vm: MainViewModel) {
             Column {
                 Text("WaySwap", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "Google Maps routes as GPX for Beeline",
+                    "Move a route from one app to another, as GPX",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -163,10 +188,18 @@ private fun MainScreen(vm: MainViewModel) {
                 },
             )
 
-            ChoiceRow("Travel mode") {
-                FilterChip(selected = vm.modeChoice == null, onClick = { vm.chooseMode(null) }, label = { Text("From link") })
-                TravelMode.entries.forEach { mode ->
-                    FilterChip(selected = vm.modeChoice == mode, onClick = { vm.chooseMode(mode) }, label = { Text(mode.label) })
+            OutlinedButton(
+                onClick = { openFile.launch(arrayOf("*/*")) },
+                enabled = vm.progress == null,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Open a route file (GPX, TCX, KML, KMZ)") }
+
+            if (!vm.fromFile) {
+                ChoiceRow("Travel mode, for Maps links") {
+                    FilterChip(selected = vm.modeChoice == null, onClick = { vm.chooseMode(null) }, label = { Text("From link") })
+                    TravelMode.entries.forEach { mode ->
+                        FilterChip(selected = vm.modeChoice == mode, onClick = { vm.chooseMode(mode) }, label = { Text(mode.label) })
+                    }
                 }
             }
 
@@ -187,9 +220,24 @@ private fun MainScreen(vm: MainViewModel) {
             }
 
             vm.result?.let { result ->
+                val apps = remember(result) { GpxFiles.gpxApps(context) }
+                val remembered = apps.firstOrNull { it.packageName == vm.openWith }
+                var picking by remember(result) { mutableStateOf(false) }
+                fun pick() {
+                    if (apps.isEmpty()) tell("No app on this phone opens GPX files. Use Share or Save.") else picking = true
+                }
+                if (picking) {
+                    AppPicker(apps, onDismiss = { picking = false }) { app ->
+                        picking = false
+                        vm.rememberOpenWith(app.packageName)
+                        tell(GpxFiles.openIn(context, result, app))
+                    }
+                }
                 ResultCard(
                     result = result,
-                    onOpen = { tell(GpxFiles.openInBeeline(context, result)) },
+                    openLabel = remembered?.let { "Open in ${it.label}" } ?: "Open in…",
+                    onOpen = { if (remembered != null) tell(GpxFiles.openIn(context, result, remembered)) else pick() },
+                    onPickApp = if (remembered != null) ::pick else null,
                     onShare = { GpxFiles.share(context, result) },
                     onSave = {
                         tell(
@@ -245,17 +293,25 @@ private fun ChoiceRow(label: String, chips: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-private fun ResultCard(result: Conversion, onOpen: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
+private fun ResultCard(
+    result: Conversion,
+    openLabel: String,
+    onOpen: () -> Unit,
+    /** Shown as "Open in another app…" once an app has been picked. */
+    onPickApp: (() -> Unit)?,
+    onShare: () -> Unit,
+    onSave: () -> Unit,
+) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 Text(result.name, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    listOf(
-                        formatDistance(result.path.distanceMeters),
-                        formatDuration(result.path.durationSeconds),
-                        result.mode.label,
-                        "roads from ${result.path.engine}",
+                    listOfNotNull(
+                        formatDistance(result.distanceMeters),
+                        result.durationSeconds?.let(::formatDuration),
+                        result.mode?.label,
+                        result.origin,
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -263,7 +319,7 @@ private fun ResultCard(result: Conversion, onOpen: () -> Unit, onShare: () -> Un
             }
 
             RoutePreview(
-                result.path.points,
+                result.points,
                 result.stops,
                 Modifier
                     .fillMaxWidth()
@@ -276,7 +332,10 @@ private fun ResultCard(result: Conversion, onOpen: () -> Unit, onShare: () -> Un
                 Text("• $note", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text("Open in Beeline") }
+            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text(openLabel) }
+            if (onPickApp != null) {
+                TextButton(onClick = onPickApp, modifier = Modifier.fillMaxWidth()) { Text("Open in another app…") }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) { Text("Share…") }
                 OutlinedButton(onClick = onSave, modifier = Modifier.weight(1f)) { Text("Save") }
@@ -383,9 +442,12 @@ private fun HowTo() {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("How to use", style = MaterialTheme.typography.titleMedium)
-            Text("1. In Google Maps, tap Directions and plan the route: add stops and pick driving, cycling or walking.")
-            Text("2. Tap ⋮ (top right), then Share directions, and choose WaySwap.")
-            Text("3. Check the preview and tap Open in Beeline, then pick an import mode in Beeline.")
+            Text("1. From Google Maps: plan the route with Directions, tap ⋮ (top right), then Share directions, and choose WaySwap.")
+            Text(
+                "2. From any other app: open or share a GPX, TCX, KML or KMZ file with WaySwap, such as a Komoot, " +
+                    "Strava or Beeline export or a file from WhatsApp. Or tap Open a route file.",
+            )
+            Text("3. Check the preview, then open the route in the app you'll follow it with. WaySwap remembers your pick.")
             Text(
                 "You can also paste a Google Maps directions link above, such as one copied from a browser.",
                 style = MaterialTheme.typography.bodySmall,
@@ -393,6 +455,26 @@ private fun HowTo() {
             )
         }
     }
+}
+
+/** The installed apps that open GPX files, by name. */
+@Composable
+private fun AppPicker(apps: List<GpxApp>, onDismiss: () -> Unit, onPick: (GpxApp) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Open in") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                apps.forEach { app ->
+                    TextButton(onClick = { onPick(app) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(app.label, Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 // A US-English phone can be riding anywhere, so miles go alongside kilometres, never instead.

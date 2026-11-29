@@ -4,17 +4,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-class Conversion(
-    val name: String,
-    val stops: List<Stop>,
-    val path: RoutedPath,
-    val mode: TravelMode,
-    val gpx: String,
-    val fileName: String,
-    val sourceUrl: String,
-    val notes: List<String>,
-)
-
 /** Shared Maps text in, GPX out. */
 class Converter(
     private val locator: Locator,
@@ -66,20 +55,15 @@ class Converter(
             throw ConversionException("Couldn't reach the OpenStreetMap routing service: ${e.message}")
         }
 
-        if (path.distanceMeters > BEELINE_COMFORT_LIMIT_M) {
-            notes += "Beeline recommends imported routes under about 240 km (150 mi); longer ones can time out while importing."
-        }
-
         val realStops = stops.filterNot { it.isVia }
-        val name = "${realStops.first().name} to ${realStops.last().name}"
-        return Conversion(
-            name = name,
+        return RouteOutput.finish(
+            name = "${realStops.first().name} to ${realStops.last().name}",
             stops = stops,
-            path = path,
+            line = path.points,
+            distanceMeters = path.distanceMeters,
+            durationSeconds = path.durationSeconds,
             mode = mode,
-            gpx = GpxWriter.write(name, stops, path.points),
-            fileName = fileNameFor(name),
-            sourceUrl = url,
+            origin = "roads from ${path.engine}",
             notes = notes,
         )
     }
@@ -134,12 +118,5 @@ class Converter(
             count - 1 -> "Destination"
             else -> "Stop $index"
         }
-    }
-
-    private fun fileNameFor(name: String): String =
-        name.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_").take(80).trim() + ".gpx"
-
-    private companion object {
-        const val BEELINE_COMFORT_LIMIT_M = 240_000.0
     }
 }
