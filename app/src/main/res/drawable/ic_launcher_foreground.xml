@@ -1,21 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A route winding from a start dot to a destination pin. -->
+<!--
+    A route winding from a start dot to a destination pin, with a right and a left arrow
+    around it for the swap: a route going from one app to another. Scaled to 85% so the pin
+    stays inside the adaptive icon's safe zone. Picked by Tseko 2026-11-29 (version A).
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M37,72 C37,61 50,64 54,58 S67,53 71,47"
-        android:strokeWidth="5"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M31,72 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M71,22 C65,22 61,26.5 61,32 C61,39 71,48 71,48 C71,48 81,39 81,32 C81,26.5 77,22 71,22 Z M71,28.5 a3.5,3.5 0 1,1 0,7 a3.5,3.5 0 1,1 0,-7 Z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.85"
+        android:scaleY="0.85">
+        <path
+            android:pathData="M37,72 C37,61 50,64 54,58 S67,53 71,47"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M27,32 L47,32 M41,26 L47,32 L41,38"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M81,76 L61,76 M67,70 L61,76 L67,82"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M31,72 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M71,22 C65,22 61,26.5 61,32 C61,39 71,48 71,48 C71,48 81,39 81,32 C81,26.5 77,22 71,22 Z M71,28.5 a3.5,3.5 0 1,1 0,7 a3.5,3.5 0 1,1 0,-7 Z" />
+    </group>
 </vector>
