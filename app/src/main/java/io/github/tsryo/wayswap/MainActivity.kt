@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.gline
+package io.github.tsryo.wayswap
 
 import android.Manifest
 import android.content.ClipboardManager
@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleShare(intent)
-        setContent { GlineTheme { MainScreen(viewModel) } }
+        setContent { WaySwapTheme { MainScreen(viewModel) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -109,7 +109,7 @@ private val StartColor = Color(0xFF2E7D32)
 private val EndColor = Color(0xFFC62828)
 
 @Composable
-private fun GlineTheme(content: @Composable () -> Unit) {
+private fun WaySwapTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colors = when {
@@ -152,7 +152,7 @@ private fun MainScreen(vm: MainViewModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column {
-                Text("GLine", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("WaySwap", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
                     "Google Maps routes as GPX for Beeline",
                     style = MaterialTheme.typography.bodyMedium,
@@ -405,7 +405,7 @@ private fun HowTo() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("How to use", style = MaterialTheme.typography.titleMedium)
             Text("1. In Google Maps, tap Directions and plan the route: add stops and pick driving, cycling or walking.")
-            Text("2. Tap ⋮ (top right), then Share directions, and choose GLine.")
+            Text("2. Tap ⋮ (top right), then Share directions, and choose WaySwap.")
             Text("3. Check the preview and tap Open in Beeline, then pick an import mode in Beeline.")
             Text(
                 "You can also paste a Google Maps directions link above, such as one copied from a browser.",
@@ -425,7 +425,7 @@ private fun GoogleSettings(vm: MainViewModel) {
         }
         if (expanded) {
             Text(
-                "GLine plans the roads between your stops with OpenStreetMap, which is free and needs no setup. " +
+                "WaySwap plans the roads between your stops with OpenStreetMap, which is free and needs no setup. " +
                     "It goes through the same stops as your Google route, but may pick different roads between them.\n\n" +
                     "For the roads Google Maps would use, paste a Google Maps Platform API key with the Routes API " +
                     "enabled. Google bills per request after a free monthly allowance. The key stays on this phone.",

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.gline"
+    namespace = "io.github.tsryo.wayswap"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.gline"
+        applicationId = "io.github.tsryo.wayswap"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

@@ -1,4 +1,4 @@
-# GLine
+# WaySwap
 
 An Android app that turns a shared Google Maps directions link into a GPX
 route file, ready to import into [Beeline](https://beeline.co) or any other
@@ -7,8 +7,8 @@ app that accepts GPX routes.
 ## How it works
 
 1. In Google Maps, plan a route and use **Share directions**, sending it to
-   GLine (or paste the shared text/link directly into the app).
-2. GLine expands the link, works out the stops and travel mode, and geocodes
+   WaySwap (or paste the shared text/link directly into the app).
+2. WaySwap expands the link, works out the stops and travel mode, and geocodes
    any place names.
 3. The route between stops is fetched from a routing engine — either the free
    [OSRM](https://project-osrm.org/) demo server, or Google's Routes API if

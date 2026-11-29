@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 data class LatLng(val lat: Double, val lng: Double) {
     val isValid: Boolean get() = lat in -90.0..90.0 && lng in -180.0..180.0

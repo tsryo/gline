@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

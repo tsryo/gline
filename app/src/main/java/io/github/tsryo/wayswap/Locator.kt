@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import android.Manifest
 import android.annotation.SuppressLint

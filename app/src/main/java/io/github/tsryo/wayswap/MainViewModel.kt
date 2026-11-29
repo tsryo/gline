@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import android.app.Application
 import android.content.Context
@@ -14,7 +14,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
-    private val prefs = app.getSharedPreferences("gline", Context.MODE_PRIVATE)
+    private val prefs = app.getSharedPreferences("wayswap", Context.MODE_PRIVATE)
 
     var input by mutableStateOf("")
     var progress by mutableStateOf<String?>(null)

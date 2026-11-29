@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import org.json.JSONArray
 import org.json.JSONException

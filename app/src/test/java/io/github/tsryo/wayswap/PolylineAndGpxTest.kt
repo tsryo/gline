@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,5 +46,11 @@ class PolylineAndGpxTest {
         assertEquals(3, Regex("<trkpt ").findAll(gpx).count())
         assertFalse(gpx.contains("<rte"))
         assertTrue(gpx.contains("<time>2026-10-07T10:00:00Z</time>"))
+    }
+
+    @Test
+    fun `names WaySwap as the file's creator`() {
+        val gpx = GpxWriter.write("A to B", emptyList(), listOf(LatLng(1.0, 2.0)))
+        assertTrue(gpx.contains("""creator="WaySwap""""))
     }
 }

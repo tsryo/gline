@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "gline"
+rootProject.name = "wayswap"
 include(":app")

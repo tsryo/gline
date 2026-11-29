@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
@@ -46,10 +46,10 @@ object GpxFiles {
         context.startActivity(Intent.createChooser(send, "Share GPX"))
     }
 
-    /** Writes to Downloads/GLine, where Beeline's own "Import GPX route" picker can find it. */
+    /** Writes to Downloads/WaySwap, where Beeline's own "Import GPX route" picker can find it. */
     fun saveToDownloads(context: Context, conversion: Conversion): String {
         val resolver = context.contentResolver
-        val folder = "${Environment.DIRECTORY_DOWNLOADS}/GLine"
+        val folder = "${Environment.DIRECTORY_DOWNLOADS}/WaySwap"
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, conversion.fileName)
             put(MediaStore.Downloads.MIME_TYPE, GPX_MIME)

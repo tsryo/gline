@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

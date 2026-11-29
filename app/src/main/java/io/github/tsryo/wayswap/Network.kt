@@ -1,4 +1,4 @@
-package com.gline
+package io.github.tsryo.wayswap
 
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -8,7 +8,7 @@ class HttpException(val code: Int, val body: String) : IOException("HTTP $code")
 
 /** Blocking HTTP; call from Dispatchers.IO. */
 object Http {
-    const val USER_AGENT = "GLine/1.0 (Android; Google Maps route to GPX converter)"
+    const val USER_AGENT = "WaySwap/1.0 (Android; route to GPX converter; +https://github.com/tsryo/gline)"
 
     fun get(url: String, headers: Map<String, String> = emptyMap()): String = request("GET", url, headers, null)
 
