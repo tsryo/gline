@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<gpx version="1.0" creator="Old planner" xmlns="http://www.topografix.com/GPX/1/0">
+  <name>Route &amp; more</name>
+  <rte>
+    <name>Planned</name>
+    <rtept lat="48.0" lon="11.0"><name>Home</name></rtept>
+    <rtept lat="48.1" lon="11.1"/>
+    <rtept lat="48.2" lon="11.2"><name>Lake</name></rtept>
+  </rte>
+</gpx>

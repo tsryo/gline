@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+  <Courses>
+    <Course>
+      <Name>Hill ride</Name>
+      <Track>
+        <Trackpoint><Position><LatitudeDegrees>45.0</LatitudeDegrees><LongitudeDegrees>6.0</LongitudeDegrees></Position><AltitudeMeters>500</AltitudeMeters></Trackpoint>
+        <Trackpoint><Time>2026-11-29T10:00:00Z</Time></Trackpoint>
+        <Trackpoint><Position><LatitudeDegrees>45.1</LatitudeDegrees><LongitudeDegrees>6.1</LongitudeDegrees></Position></Trackpoint>
+        <Trackpoint><Position><LatitudeDegrees>45.2</LatitudeDegrees><LongitudeDegrees>6.2</LongitudeDegrees></Position></Trackpoint>
+      </Track>
+      <CoursePoint>
+        <Name>Summit</Name>
+        <Position><LatitudeDegrees>45.2</LatitudeDegrees><LongitudeDegrees>6.2</LongitudeDegrees></Position>
+        <PointType>Summit</PointType>
+      </CoursePoint>
+    </Course>
+  </Courses>
+</TrainingCenterDatabase>

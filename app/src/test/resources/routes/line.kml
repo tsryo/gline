@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Light walk</name>
+    <Placemark>
+      <name>The route</name>
+      <LineString>
+        <coordinates>
+          4.9000,52.3700,0 4.9010,52.3710,0
+          4.9020,52.3720
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Artwork 1</name>
+      <Point><coordinates>4.9010,52.3710,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>A park</name>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>1,1 1,2 2,2 1,1</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+  </Document>
+</kml>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Komoot" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Canal loop</name></metadata>
+  <wpt lat="52.3700" lon="4.8900"><name>Start café</name></wpt>
+  <wpt lat="52.3750" lon="4.9000"><name>Bridge</name></wpt>
+  <trk>
+    <name>Canal loop track</name>
+    <trkseg>
+      <trkpt lat="52.3700" lon="4.8900"><ele>1.0</ele><time>2026-11-29T10:00:00Z</time></trkpt>
+      <trkpt lon="4.8950" lat="52.3720"><ele>1.5</ele></trkpt>
+      <trkpt lat="52.3750" lon="4.9000"/>
+    </trkseg>
+  </trk>
+</gpx>
