@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -332,6 +333,8 @@ private fun ResultCard(
                 Text("• $note", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
+            if (result.mode != null) OsmAttribution()
+
             Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text(openLabel) }
             if (onPickApp != null) {
                 TextButton(onClick = onPickApp, modifier = Modifier.fillMaxWidth()) { Text("Open in another app…") }
@@ -454,6 +457,21 @@ private fun HowTo() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** OpenStreetMap's data and the FOSSGIS routing server ask for credit and a way to fix the map. */
+@Composable
+private fun OsmAttribution() {
+    val uriHandler = LocalUriHandler.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "Roads © OpenStreetMap contributors, routed by FOSSGIS",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { uriHandler.openUri("https://www.openstreetmap.org/fixthemap") }) { Text("Fix the map") }
     }
 }
 

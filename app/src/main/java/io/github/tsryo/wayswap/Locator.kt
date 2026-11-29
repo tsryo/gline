@@ -22,9 +22,17 @@ import kotlin.coroutines.resume
 /** Finds coordinates for place names, and for the phone itself. */
 class Locator(private val context: Context) {
 
-    /** The phone's geocoder (Google's, on most phones), then OpenStreetMap's Nominatim. */
+    private val cache = context.getSharedPreferences("geocode_cache", Context.MODE_PRIVATE).let { prefs ->
+        GeocodeCache(load = { prefs.getString("places", null) }, save = { prefs.edit().putString("places", it).apply() })
+    }
+
+    /**
+     * A place found before, else the phone's geocoder (Google's, on most phones), then
+     * OpenStreetMap's Nominatim. Found places are kept on the phone.
+     */
     suspend fun geocode(query: String): LatLng? =
-        platformGeocode(query) ?: withContext(Dispatchers.IO) { nominatim(query) }
+        cache.get(query)
+            ?: (platformGeocode(query) ?: withContext(Dispatchers.IO) { nominatim(query) })?.also { cache.put(query, it) }
 
     private suspend fun platformGeocode(query: String): LatLng? {
         if (!Geocoder.isPresent()) return null
